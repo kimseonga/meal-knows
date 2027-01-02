@@ -1,0 +1,40 @@
+{
+ "dishes": [
+  {
+   "name": "배추김치",
+   "kind": "kimchi",
+   "n": 232438,
+   "shrimp": 98
+  },
+  {
+   "name": "깍두기",
+   "kind": "kkakdugi",
+   "n": 77114,
+   "shrimp": 98
+  },
+  {
+   "name": "무말랭이김치",
+   "kind": "radishsalad",
+   "n": 2145,
+   "shrimp": 13
+  },
+  {
+   "name": "봄동겉절이",
+   "kind": "kimchi",
+   "n": 1396,
+   "shrimp": 10
+  },
+  {
+   "name": "청경채겉절이",
+   "kind": "greenkimchi",
+   "n": 1271,
+   "shrimp": 7
+  },
+  {
+   "name": "부추겉절이",
+   "kind": "greenkimchi",
+   "n": 2879,
+   "shrimp": 2
+  }
+ ]
+}

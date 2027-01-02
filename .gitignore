@@ -1,0 +1,9 @@
+data/raw/
+.env
+data/cache/
+__pycache__/
+.env.*
+!.env.example
+dist.new/
+dist.old/
+dist/

@@ -1,0 +1,26 @@
+/* 작은 휴대폰: 급식판과 다음에 누를 것이 한 화면에 들어오게 줄인다 */
+@media(max-width:899px) and (max-height:700px){main{padding-top:12px}h1{font-size:34px}header p{margin-top:2px;font-size:16px}.picker,.tray{margin-top:10px}.cell{min-height:108px}.cell img{height:56px}.say{margin-top:18px}}
+@media(max-width:379px){.picker{gap:4px}.chip{padding:0 8px;font-size:15px}.picker .link{padding:0 2px;font-size:14px}}
+/* 컴퓨터: 왼쪽에 글과 버튼, 오른쪽에 큰 급식판 */
+@media(min-width:900px){
+html{scrollbar-gutter:stable}
+main{max-width:1120px;padding:clamp(28px,7vh,76px) 24px 40px}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:52px;align-content:start;align-items:start}
+.home>*{grid-column:1}.home>:is(.paste,.voice,.shop,.shelf,.links,footer){grid-column:1/3}.home>footer{padding:0 20px}.home>.ways{margin:20px 20px 0}.home>.say{margin-top:18px}
+.home>.table{grid-column:2;grid-row:1/12;margin:0}.table .tray{margin:0;padding:20px;gap:15px;border-radius:38px}.floor{height:120px;margin:0 20px}.floor li{width:96px;margin-left:-48px}.floor img{height:74px}.floor .empty{font-size:17px;bottom:24px}.table .out{gap:8px}.table .out b{font-size:clamp(20px,calc(84cqw/var(--n)),34px)!important}.table .cell,.well button{min-height:214px}.well button{padding:16px 8px}.well img{height:118px}
+h1{font-size:54px}header p{font-size:19px;margin-top:10px}h2{font-size:29px}.say p{font-size:18px}.picker{margin-top:24px}
+.cell{min-height:214px;padding:16px 8px;border-radius:26px}.cell img{height:124px;margin-bottom:8px}.cell b{font-size:20px}.cell span{font-size:16px;margin-top:4px}
+.out span{font-size:18px}.out strong{top:50px;font-size:31px;line-height:50px;padding:0 18px}
+.kimchi{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}
+.kimchi>nav,.kimchi>header,.kimchi>.act,.kimchi>.less,.kimchi>.links,.kimchi>footer{grid-column:1/3}.kimchi h1{font-size:48px}
+.less ul{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;padding:8px 22px}.less li:nth-child(2){border-top:0}
+.voice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:52px;margin:48px 0 0;padding-top:40px;align-items:start}.voice>*{grid-column:1}.voice>.pair{grid-column:2;grid-row:1/4;margin:0;padding:26px 0}.voice>.room{grid-column:2;grid-row:1/4;padding:24px 26px 26px}.voice .ask{font-size:18px}.result b{font-size:36px}.result span{font-size:17px}.dots{gap:8px}.voice .told{padding-left:20px}.voice .next,.voice .from{margin-left:20px}
+.pair>div{padding:0 28px}.pair h3{font-size:23px}.pair .dots{gap:7px;margin:16px 0}.pair b{font-size:30px}.pair span{font-size:16px}
+.paste{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:52px;margin-top:56px;padding:36px 0;border-radius:30px;align-items:start;grid-template-rows:auto 1fr}.paste>*{grid-column:1;margin:0 0 0 20px}.paste>.found{grid-column:2;grid-row:1/3;margin:0 20px 0 0}.paste form{margin-top:16px}.paste:has(.found:empty)>form{grid-column:2;margin:0 20px 0 0}.found h3{font-size:27px}
+.shop{margin:48px 0 0;padding:40px 20px 0}.shop .moved{grid-template-columns:repeat(3,1fr)}
+.eat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:40px;grid-template-rows:auto auto auto 1fr;align-items:start}
+.eat>*{grid-column:1}.eat>.desk{grid-column:2;grid-row:1/6;margin:6px 0 0}.eat>.tray{margin:22px 0 0;padding:18px;gap:13px}.eat .cell>button{padding:16px 8px}.eat h1{font-size:46px}.sheet dl{grid-template-columns:118px 1fr}.sheet dt{font-size:16.5px}.eat .cell{min-height:178px}.eat .cell img{height:98px}
+.tabs button{min-height:54px;font-size:21px}.sheet{padding:24px 26px 28px}.sheet h2{font-size:27px}.picks img{height:88px}.picks b{font-size:18px}.picks span{font-size:14px}.cell em{font-size:19px;line-height:36px}
+}
+/* 그림이 없는 칸: 이름이 칸 너비를 채운다. 5글자부터는 두 줄로 나눈다 */
+.cell.nopic b,.cell .nopic b,.picks .nopic b{font:400 24px/1.15 var(--title);font-size:clamp(18px,calc(94cqw/var(--n)),44px)}

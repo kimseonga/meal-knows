@@ -1,0 +1,42 @@
+# 매주 월요일 아침 10시(한국)에 GenRank.com의 새 주를 받아 숫자를 바꾸고, 점검을 통과하면 앱을 다시 올린다.
+# 키는 저장소의 Secrets(GENRANK_API_KEY)에만 둔다. 급식 원본은 저장소에 없으므로 급식 숫자는 그대로 둔다.
+name: weekly
+on:
+  schedule: [{ cron: "0 1 * * 1" }]
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: weekly, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 새 주를 받아 숫자를 바꾸고 점검한다
+        if: github.event_name != 'push'
+        env: { GENRANK_API_KEY: "${{ secrets.GENRANK_API_KEY }}" }
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then echo "::notice::GENRANK_API_KEY가 없어 새 주를 받지 않습니다. 있는 자료로 앱만 다시 만듭니다."; exit 0; fi
+          python tools/weekly.py
+      - name: 바뀐 자료를 저장소에 남긴다
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weeks.json data/voice.json data/eat.json
+          git diff --cached --quiet || (git commit -m "GenRank.com 새 주 반영" && git push)
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: 점검하고 앱을 만든다
+        env: { SITE: "${{ steps.pages.outputs.base_url }}" }
+        run: node tests/check_rules.mjs && node tools/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v4
