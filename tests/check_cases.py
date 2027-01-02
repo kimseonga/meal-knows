@@ -75,7 +75,8 @@ class Person:
             self.ok(self.p.locator('.from a[href^="https://www.genrank.com/ko-kr/q/"]').count() >= 1, "젠랭크 출처 링크 없음")
     def cook(self, no):
         if not self.p.locator("[data-tab=cook]").count():   # 만들 음식이 없을 때만 없어야 한다: 모두 맨밥이거나 그대로 구입하는 것
-            self.p.click("[data-tab=buy]"); ready = self.p.locator("dt", has_text="그대로 구입").locator("+ dd").locator("[data-have]").all_inner_texts(); left = [d for d in self.dishes() if d not in ready and not d.endswith("밥")]
+            self.p.click("[data-tab=buy]"); ready = self.p.locator("dt", has_text="그대로 구입").locator("+ dd").locator("[data-have]").all_inner_texts(); skipped = [x.replace("\n", "") for x in self.p.locator(".cell.blank b").all_inner_texts()]   # 비워 둔 칸의 음식은 만들지 않는다
+            left = [d for d in self.dishes() if d not in ready and d not in skipped and not d.endswith("밥")]
             self.ok(not left, f"만들 음식 {left}이 있는데 만드는 순서 탭이 없음"); return
         self.p.click("[data-tab=cook]"); self.p.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)"); self.look("만드는 순서")
         for d in self.p.locator("details").all():
@@ -114,9 +115,11 @@ def _(u):
 @case("고른 것이 있으면 다른 급식을 볼 때마다 음식이 떨어진다")
 def _(u):
     for n in ("새우", "달걀", "우유"):
-        u.open(); u.pick(n); still(u)
-        for i in range(8): u.p.click("[data-do=other]"); u.ok(u.p.locator(".fly").count() == fell(u) > 0, f"{n} {i + 1}번째: 떨어지는 음식이 없음"); u.home_right([n]); still(u)
-        u.pick(n)
+        u.open(); u.pick(n); still(u); seen = 0
+        for i in range(8):
+            few = "더 많은" in u.p.inner_text("[data-do=other]"); u.p.click("[data-do=other]"); seen += fell(u)   # 먹을 것이 거의 안 남은 급식에서는 뺄 것이 가장 적은 급식을 보여 주므로 떨어지는 음식이 없을 수 있다
+            u.ok(u.p.locator(".fly").count() == fell(u) and (few or fell(u) > 0), f"{n} {i + 1}번째: 떨어지는 음식이 없음"); u.home_right([n]); still(u)
+        u.ok(seen, f"{n}: 여덟 번 넘기는 동안 떨어진 음식이 없음"); u.pick(n)
 @case("빈칸을 모두 비워 두기")
 def _(u):
     u.open(); u.pick("새우"); u.next_with_out(); u.to_eat(); n = u.p.locator(".blank").count()
@@ -354,6 +357,10 @@ for f in ["data.json", "eat.json"]:
     for page in ["", "eat.html"]:
         if f == "eat.json" and not page: continue
         case(f"{f}을 못 받음: {page or '첫 화면'}", route=f"**/{f}")(lambda u, page=page: (u.open(page, wait=False), u.p.wait_for_selector("[role=alert]"), u.ok(not u.p.locator(".cell, .sheet").count(), "아무것도 빼지 않은 급식이 남아 있음"), u.ok(u.p.locator("#again").is_visible(), "다시 불러올 단추가 없음"), u.look("못 받음"), u.p.unroute_all(), u.p.click("#again"), u.ready(), u.meal()))
+# 자료를 받았는데 비어 있을 때: 인터넷 탓이라고 하지 않고 비어 있다고 알린다
+def hollow(u, file, body): u.p.route(f"**/{file}", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
+for page, file, body in [("", "data.json", '{"meals":[],"kinds":{}}'), ("eat.html", "data.json", '{"meals":[],"kinds":{}}'), ("give-shrimp.html", "serve.json", "[]")]:
+    case(f"{file}이 비어서 옴: {page or '첫 화면'}")(lambda u, page=page, file=file, body=body: (hollow(u, file, body), u.open(page, wait=False), u.p.wait_for_selector("[role=alert]"), u.ok("비어 있어요" in u.p.inner_text("[role=alert]"), "비어 있다는 안내가 없음"), u.ok(not u.p.locator(".cell, .sheet").count(), "빈 급식판이 남아 있음"), u.ok(u.p.locator("#again").is_visible(), "다시 불러올 단추가 없음"), u.look("빈 자료")))
 # 자료가 늦게 올 때: 고른 것이 빠지지 않은 급식이나 어제 급식이 잠깐이라도 보이면 안 된다
 SEEN = "window.old=0;const t=setInterval(()=>{const a=document.querySelector('#app'),c=document.querySelector('.cell');if(a?.dataset.ready)clearInterval(t);else if(c&&getComputedStyle(c).visibility=='visible'&&document.readyState=='complete')old++},20);"
 def late(u): u.p.route("**/data.json", lambda r: (time.sleep(.8), r.continue_()))

@@ -6,7 +6,7 @@ import { paint } from './parts/paint.mjs';
 import { conflicts } from './rules/allergy.mjs';
 import { placed } from './rules/swap.mjs';
 import { eat, letter } from './screens/eat.mjs';
-import { dayNumber, failed, getData, hideOld, mealToday, ownFromLink, picked, recall, remember } from './store.mjs';
+import { dayNumber, failed, full, getData, hideOld, mealToday, ownFromLink, picked, recall, remember } from './store.mjs';
 
 const app = document.querySelector('#app');
 const s = { no: picked(), fill: {}, have: new Set(), tab: 'buy', at: -1, turn: 0, ask: null, sent: '', skip: new Set(), check: new Set() };
@@ -50,8 +50,8 @@ app.addEventListener('click', async e => {
 });
 
 try {
-  const [a, b] = await Promise.all([getData('data.json'), getData('eat.json')]), own = ownFromLink(), index = own ? location.hash : mealToday(a.meals);
+  const [a, b] = await Promise.all([getData('data.json'), getData('eat.json')]), own = ownFromLink(), index = own ? location.hash : mealToday(full(a.meals));
   Object.assign(s, b, { meal: own ?? a.meals[index] }); key = JSON.stringify([dayNumber(), index, [...s.no]]);
   const old = recall('plate'); go(); if (old?.key === key) Object.assign(s, { fill: old.fill, tab: old.tab, at: old.at, have: new Set(old.have), check: new Set(old.check), skip: new Set(old.skip) });
   draw(); app.classList.remove('wait'); app.dataset.ready = 1;
-} catch { failed(app); }
+} catch (why) { failed(app, why); }

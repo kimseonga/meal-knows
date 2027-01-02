@@ -43,6 +43,7 @@
 | [나이스 교육정보 개방 포털](https://open.neis.go.kr) | `schoolInfo`, `mealServiceDietInfo`, `SchoolSchedule` | 급식판, 음식마다 재료가 표시된 비율 | `tools/fetch_all.py` |
 | [식품의약품안전처 조리식품 레시피](https://www.foodsafetykorea.go.kr) | `COOKRCP01` | 재료와 만드는 순서 | `tools/fetch_recipes.py` |
 
+- 화면의 AI 쪽 결과(답 72개 중 0개, 추천된 이름, 지난주와 달라진 추천)는 코드에 적어 둔 값이 아니라 GenRank.com API 응답을 센 것입니다. 응답 원문을 `tools/fetch_genrank.py`가 받고, `tools/weeks.py`가 질문마다 주마다 세어 `data/weeks.json`에, `tools/eat_data.py`가 화면이 읽는 `data/eat.json`과 `data/voice.json`에 넣습니다. 화면은 이렇게 만든 파일만 읽고 API를 직접 부르지 않습니다.
 - 받은 답은 저장해 두고 다시 부르지 않습니다. 앱 화면은 API를 부르지 않으므로 키가 드러나지 않습니다.
 - AI가 추천한 이름은 품질이나 판매 순위가 아니며, 가나다순으로 적습니다.
 - 급식은 2026년 8월 31일부터 12월 24일까지 전국 초등학교 6,124곳의 점심 479,841끼입니다.
@@ -60,6 +61,62 @@
 | `/eat.html` | 뺀 자리에 넣을 음식, 장볼 것과 포장을 확인할 제품, 만드는 순서 |
 | `/kimchi.html`, `/ask-dumpling.html` 등 17개 | 질문마다 하나: AI가 추천한 제품, 지난주와 달라진 추천, 알레르기를 말한 답의 수, 급식에 나온 그 음식의 재료 표시 |
 | `/no-shrimp.html` 등 19개 | 재료마다 하나: 표시가 많았던 음식과 거의 없던 음식 |
+
+### 주소마다 제목, 설명, 공유 그림이 다릅니다
+
+화면 58개는 `tools/build.mjs`의 `PAGES`가 주소 하나에 HTML 하나씩 만듭니다. 내용은 첫 HTML에 미리 그려 넣고, 제목과 설명은 그 화면의 자료로 문장을 만듭니다(`words`, `avoidWords`). 공유 그림(1200×630) 57장은 `tools/share_cards.py`가 화면마다 그려 `src/og`에 두고, `share`가 `og:image`로 답니다. `SITE`를 주면 `sitemap.xml`과 `robots.txt`도 함께 만듭니다.
+
+| 주소 | 제목 | 공유 그림 |
+|---|---|---|
+| [/](https://kimseonga.github.io/meal-knows/) | 급식은 알고 있다: 못 먹는 것을 빼고 정하는 오늘 한 끼 | `og/index.jpg` |
+| [/kimchi.html](https://kimseonga.github.io/meal-knows/kimchi.html) | 새우 알레르기가 있을 때 김치 고르는 법: 급식은 알고 있다 | `og/kimchi.jpg` |
+| [/no-shrimp.html](https://kimseonga.github.io/meal-knows/no-shrimp.html) | 새우를 못 먹을 때 살펴볼 급식 음식: 급식은 알고 있다 | `og/no-shrimp.jpg` |
+| [/give-shrimp.html](https://kimseonga.github.io/meal-knows/give-shrimp.html) | 새우를 못 먹는 친구의 급식판: 급식은 알고 있다 | `og/give-shrimp.jpg` |
+
+제목과 설명 58개가 서로 겹치지 않는지, 공유 그림이 화면마다 있는지는 `tests/check_quality.py`의 "규칙" 시험이 확인합니다.
+
+### 자료 옆에 GenRank.com 질문 링크가 있습니다
+
+AI의 답을 센 수나 추천된 이름이 나오는 자리마다 그 질문의 GenRank.com 주소와 측정 주를 함께 적습니다.
+
+| 화면의 자리 | 링크 | 코드 |
+|---|---|---|
+| 첫 화면, 떨어진 음식 아래 "추천한 AI의 답 72개 중 알레르기를 말한 답은 0개" | `genrank.com/ko-kr/q/{질문}` + 측정 주 | `src/rules/say.mjs`의 `aiFact` |
+| 첫 화면, 아이스크림과 백김치 비교 | 두 질문의 주소 | `src/parts/voice.mjs` |
+| 질문 화면 17개, 추천된 이름 아래 | "GenRank.com에서 이 질문 보기" + 측정 주 | `src/screens/ask.mjs` |
+| 장볼 것, AI가 추천한 제품 | 그 질문의 주소 + 측정 주 | `src/screens/eat.mjs` |
+
+재료 화면 19개 가운데 GenRank.com 자료를 쓰지 않는 9개에는 GenRank.com을 출처로 적지 않습니다(`src/screens/avoid.mjs`).
+
+### 안 될 때 화면이 알려 줍니다
+
+| 상황 | 화면 | 코드 | 시험 |
+|---|---|---|---|
+| 자료를 못 받음, 12초 넘게 안 옴 | 급식을 보여 주지 않고 "급식을 불러오지 못했어요"와 다시 불러오기 | `src/store.mjs`의 `getData`, `failed` | `check_cases.py` "…을 못 받음" |
+| 자료를 받았는데 비어 있음 | "받은 급식표가 비어 있어요. 잠시 뒤에 다시 불러와 주세요."와 다시 불러오기 | `src/store.mjs`의 `full`, `failed` | "…이 비어서 옴" 3가지 |
+| 자료가 늦게 옴 | 고른 것이 빠지기 전의 급식은 가려 둠 | `src/store.mjs`의 `hideOld` | "자료가 늦게 옴" |
+| 붙여 넣은 글에서 음식을 못 찾음 | "추천한 음식을 찾지 못했어요"와 까닭 | `src/parts/paste.mjs` | "음식이 없는 글" |
+| 급식표에 없는 음식을 적음 | "급식표에 없어요"라고 하고 괜찮다고 하지 않음 | `src/parts/paste.mjs` | "직접 담기" |
+| 음식 그림을 못 받음 | 그림 대신 이름을 크게 | `src/parts/foods.mjs` | "그림을 못 받음" |
+| 저장이나 복사가 막힌 브라우저 | 주소에 실어 이어 감, 직접 복사하도록 글 상자를 보여 줌 | `src/store.mjs`, `src/parts/copy.mjs` | "저장이 막힌 브라우저" |
+
+## 모양을 이렇게 정했습니다
+
+급식실에서 본 것으로 정했습니다. 값은 `src/style/1-base.css`의 `:root`에 있습니다.
+
+- **큰 색은 넷입니다.** 바탕은 급식실 칠판의 짙은 초록(`#256959`) 한 가지, 급식판은 스테인리스의 회색(빛 반사만 옅게), "빼세요"는 빨강(`#e02718`), 다음에 누를 버튼과 고른 것은 노랑(`#ffd84a`)입니다. 유리 상자와 이모지 아이콘은 쓰지 않습니다.
+- **글꼴은 둘입니다.** 제목은 급식 안내판 같은 Jua, 본문은 Pretendard입니다. 글꼴이 늦게 와도 줄이 밀리지 않게 기기 기본 글꼴의 폭을 맞춰 둡니다(`size-adjust`).
+- **급식판은 진짜 식판의 칸을 따릅니다.** 음식 수에 따라 칸을 나눕니다(`src/style/2-parts.css`의 `.tray`, `.n1`~`.n5`). 음식 그림 118장은 이 앱을 위해 그렸고, 그림이 없는 음식은 이름이 칸을 채웁니다.
+- **휴대폰이 먼저입니다.** 본문 폭은 460px까지, 버튼과 입력 칸은 44px 이상입니다. 화면 폭과 높이에 따라 셋으로 나눕니다(`src/style/5-sizes.css`).
+
+| 화면 | 규칙 | 달라지는 것 |
+|---|---|---|
+| 작은 휴대폰(폭 379px까지) | `@media(max-width:379px)` | 못 먹는 것 버튼의 간격과 글자를 줄임 |
+| 키가 작은 휴대폰(높이 700px까지) | `@media(max-width:899px) and (max-height:700px)` | 제목과 칸을 줄여 급식판과 다음에 누를 것이 한 화면에 |
+| 컴퓨터(폭 900px부터) | `@media(min-width:900px)` | 왼쪽에 글과 버튼, 오른쪽에 큰 급식판 |
+
+- **움직임은 뜻이 있을 때만 씁니다.** 떨어지는 것은 못 먹는 음식뿐이고, 움직임을 줄인 기기에서는 떨어지는 움직임 없이 바로 옮깁니다(`prefers-reduced-motion`).
+- 폭 320, 390, 900, 1440에서 버튼을 눌러 가며 넘침과 겹침이 0인지 확인합니다(`tests/check_screen.py`). 휴대폰 화면 일곱 장은 위 표와 `docs`에 있습니다.
 
 ## 폴더
 

@@ -13,7 +13,7 @@ import { understand } from './rules/allergy.mjs';
 import { watchPictures } from './parts/foods.mjs';
 import { paint } from './parts/paint.mjs';
 import { another } from './rules/advice.mjs';
-import { dayNumber, failed, getData, hideOld, load, mealToday, picked, recall, remember, save, takeLink } from './store.mjs';
+import { dayNumber, failed, full, getData, hideOld, load, mealToday, picked, recall, remember, save, takeLink } from './store.mjs';
 
 const app = document.querySelector('#app');
 takeLink();
@@ -86,5 +86,5 @@ app.addEventListener('submit', e => {
 });
 
 try {
-  Object.assign(state, await getData('data.json')); state.at = mealToday(state.meals); back(); draw(); app.classList.remove('wait'); app.dataset.ready = 1;
-} catch { failed(app); }
+  Object.assign(state, await getData('data.json')); full(state.meals); state.at = mealToday(state.meals); back(); draw(); app.classList.remove('wait'); app.dataset.ready = 1;
+} catch (why) { failed(app, why); }

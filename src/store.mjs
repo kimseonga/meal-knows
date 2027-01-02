@@ -18,7 +18,9 @@ export async function getData(file) { const r = await fetch(file, { signal: Abor
 // 미리 그려 둔 급식은 만든 날의 것이고 아무것도 빼지 않은 것이다. 오늘 것이 아니거나 고른 것이 있으면 다시 그릴 때까지 가린다
 export const hideOld = (app, no) => app.classList.toggle('wait', no.size > 0 || +app.dataset.day !== dayNumber());
 // 자료를 못 받으면 못 먹는 것을 뺄 수 없으므로 급식을 보여 주지 않는다
-export const failed = app => { app.classList.remove('wait'); app.innerHTML = '<header><h1>급식은 알고 있다</h1></header><p class="alert" role="alert">급식을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.</p><button class="main" id="again">다시 불러오기</button>'; app.querySelector('#again').onclick = () => location.reload(); };
+// 받았는데 비어 있으면(EMPTY) 인터넷 탓이 아니므로 다르게 알린다
+export const EMPTY = 'empty', full = list => { if (!list?.length) throw EMPTY; return list; };
+export const failed = (app, why) => { app.classList.remove('wait'); app.innerHTML = `<header><h1>급식은 알고 있다</h1></header><p class="alert" role="alert">${why === EMPTY ? '받은 급식표가 비어 있어요. 잠시 뒤에 다시 불러와 주세요.' : '급식을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.'}</p>` + '<button class="main" id="again">다시 불러오기</button>'; app.querySelector('#again').onclick = () => location.reload(); };
 // 못 먹는 것과 보던 급식. 저장이 막힌 브라우저에서도 이어지게 다음 화면의 주소(#급식 순서/못 먹는 것)에도 싣는다
 const real = list => (Array.isArray(list) ? list : []).filter(k => (Number.isInteger(k) && k > 0 && k < 20) || (typeof k === 'string' && /^[^\d].{0,9}$/.test(k)));
 export const eatLink = (at, no) => `eat.html#${at}/${[...no].map(encodeURIComponent).join(',')}`;

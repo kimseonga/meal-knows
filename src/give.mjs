@@ -8,7 +8,7 @@ import { friends, giveLink, readGive } from './rules/give.mjs';
 import { josa } from './rules/text.mjs';
 import { clean, say, serving } from './serving.mjs';
 import { give } from './screens/give.mjs';
-import { failed, getData, load, recall, remember, save } from './store.mjs';
+import { failed, full, getData, load, recall, remember, save } from './store.mjs';
 
 const app = document.querySelector('#app'), state = { ...readGive(location.pathname, location.hash), ...clean(), list: [], friends: [], sent: '', open: false }; let book;
 // 새로고침하거나 질문 화면에 다녀와도 담은 음식을 그대로 보여 준다. at: 이 급식판의 주소
@@ -38,4 +38,4 @@ app.addEventListener('submit', e => {
   save('friends', [{ name, no: [...state.no] }, ...all].slice(0, 12)); state.who = [name]; history.replaceState(null, '', giveLink(state.no, state.who)); draw(); scrollTo(0, 0);
 });
 addEventListener('hashchange', () => location.reload()); // 모아 둔 다른 친구를 누르면 주소의 뒤만 바뀐다
-try { state.list = await getData('serve.json'); const own = recall('give'); if (own?.at === here() && own.plate?.length) { Object.assign(state, { no: new Set(own.no), plate: own.plate, fell: own.fell }); plates.settle(); } else draw(); app.dataset.ready = 1; } catch { failed(app); }
+try { state.list = full(await getData('serve.json')); const own = recall('give'); if (own?.at === here() && own.plate?.length) { Object.assign(state, { no: new Set(own.no), plate: own.plate, fell: own.fell }); plates.settle(); } else draw(); app.dataset.ready = 1; } catch (why) { failed(app, why); }
